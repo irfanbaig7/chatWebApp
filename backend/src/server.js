@@ -1,30 +1,32 @@
-import express from "express"
+import express from "express";
+import cookieParser from "cookie-parser";
+import cors from "cors";
+
+import authRoutes from "./routes/auth.route.js";
+import { connectDB } from "./lib/db.js";
+import { ENV } from "./lib/env.js";
+
+const PORT = ENV.PORT || 3000;
+
 const app = express();
-import mongoose from "mongoose";
-import dotenv from "dotenv";
-dotenv.config();
 
-console.log("MONGO_URI:", process.env.MONGO_URI);
+app.use(express.json({ limit: "5mb" })); // req.body
+app.use(cors({ origin: ENV.CLIENT_URL, credentials: true }));
+app.use(cookieParser());
 
-const connectDB = async () => {
-    try {
-        await mongoose.connect(process.env.MONGO_URI);
-        console.log('MongoDB connected SuccessFully');
-    } catch (err) {
-        console.error('❌ DB connection error:', err.message);
-        process.exit(1) // 1 means failure
-    }
-};
+app.use("/api/auth", authRoutes);
 
 
-app.get("/", (req, res) => {
-    res.send("Heloo irfannnn...")
-})
+// make ready for deployment
+// if (ENV.NODE_ENV === "production") {
+//   app.use(express.static(path.join(__dirname, "../frontend/dist")));
 
-const port = 3000
+//   app.get("*", (_, res) => {
+//     res.sendFile(path.join(__dirname, "../frontend", "dist", "index.html"));
+//   });
+// }
 
-app.listen(port, () => {
-    console.log("Server is running on port ", port);
-    connectDB()
-})
-
+app.listen(PORT, () => {
+  console.log("Server running on port: " + PORT);
+  connectDB();
+});
